@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raise Request</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 2rem; }
+        .form-container { background: var(--card); padding: 2rem; border-radius: 1rem; max-width: 600px; margin: auto; }
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; color: #cbd5e1; }
+        input, select, textarea { width: 100%; padding: 0.75rem; border-radius: 0.5rem; border: none; background: #334155; color: white; margin-bottom: 1rem; }
+        button { background: var(--primary); color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 0.5rem; cursor: pointer; width: 100%; font-weight: 600; }
+        button:hover { background: #4338ca; }
+        .nav { margin-bottom: 2rem; }
+        .nav a { color: var(--primary); text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="nav"><a href="index.html">&larr; Back to Home</a></div>
+    <div class="form-container">
+        <h2>Raise a Service Request</h2>
+        <form id="requestForm">
+            <div class="form-group">
+                <label>Type</label>
+                <select id="type" onchange="toggleFields()">
+                    <option value="IT">IT Support</option>
+                    <option value="MAINTENANCE">Maintenance</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="title" required>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="description" rows="4" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Priority</label>
+                <select id="priority">
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                </select>
+            </div>
+            
+            <!-- IT Specific -->
+            <div id="itFields">
+                <label>Hardware Type</label>
+                <input type="text" id="hardwareType" placeholder="e.g. Laptop">
+            </div>
+
+            <!-- Maintenance Specific -->
+            <div id="maintFields" style="display:none;">
+                <label>Location</label>
+                <input type="text" id="location" placeholder="e.g. Building A">
+            </div>
+
+            <button type="submit">Submit Request</button>
+        </form>
+    </div>
+
+    <script>
+        function toggleFields() {
+            const type = document.getElementById('type').value;
+            document.getElementById('itFields').style.display = type === 'IT' ? 'block' : 'none';
+            document.getElementById('maintFields').style.display = type === 'MAINTENANCE' ? 'block' : 'none';
+        }
+
+        document.getElementById('requestForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const type = document.getElementById('type').value;
+            const endpoint = type === 'IT' ? '/api/requests/it' : '/api/requests/maintenance';
+            
+            const payload = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                priority: document.getElementById('priority').value,
+                userId: 1 // hardcoded for demo
+            };
+
+            if (type === 'IT') {
+                payload.hardwareType = document.getElementById('hardwareType').value;
+            } else {
+                payload.location = document.getElementById('location').value;
+            }
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    alert('Request created successfully!');
+                    window.location.href = 'view-requests.html';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Failed to create request');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 2rem; }
+        .dashboard { background: var(--card); padding: 2rem; border-radius: 1rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #334155; }
+        th { background: #334155; }
+        .status-btn { background: var(--primary); color: white; padding: 0.5rem; border: none; border-radius: 0.25rem; cursor: pointer; }
+        .nav { margin-bottom: 2rem; }
+        .nav a { color: var(--primary); text-decoration: none; margin-right: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <a href="index.html">&larr; Back to Home</a>
+        <button class="status-btn" onclick="fetchLogs()">View Logs</button>
+    </div>
+    
+    <div class="dashboard">
+        <h2>Active Requests</h2>
+        <table id="requestsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        async function loadRequests() {
+            const res = await fetch('/api/admin/requests/active');
+            const data = await res.json();
+            const tbody = document.querySelector('tbody');
+            tbody.innerHTML = '';
+            data.forEach(req => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${req.id}</td>
+                        <td>${req.title}</td>
+                        <td>${req.priority}</td>
+                        <td>${req.status}</td>
+                        <td>
+                            <button class="status-btn" onclick="closeRequest(${req.id})">Mark CLOSED</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function closeRequest(id) {
+            await fetch(`/api/requests/${id}/status?status=CLOSED`, { method: 'PUT' });
+            loadRequests();
+        }
+
+        async function fetchLogs() {
+            const res = await fetch('/api/admin/logs');
+            const data = await res.json();
+            alert("System Logs:\n" + data.join("\n"));
+        }
+
+        loadRequests();
+    </script>
+</body>
+</html>
